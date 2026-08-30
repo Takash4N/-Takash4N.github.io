@@ -11,15 +11,11 @@
     <link rel="stylesheet" href="css/style.css">
     
     <style>
-        /* Убираем белые поля по бокам, расширяем контент до максимума */
         .main-story.full-width {
             max-width: 100% !important;
             padding: 0 2%;
         }
 
-        /* =========================================================
-           ОБЪЕДИНЕННЫЙ ДИЗАЙН: ГАЗЕТА + ТИР-ЛИСТ
-           ========================================================= */
         .rating-table-wrapper {
             display: flex;
             flex-direction: column;
@@ -31,7 +27,6 @@
             box-shadow: 8px 8px 0px rgba(0,0,0,0.1);
         }
 
-        /* Шапка старой таблицы (Класс угрозы | Объект) */
         .tier-list-header {
             display: flex;
             background-color: #e9e9e7;
@@ -70,7 +65,6 @@
             border-bottom: none;
         }
         
-        /* Буквы как с 3-й фотки (Пастельные фоны) */
         .tier-label {
             width: 140px;
             display: flex;
@@ -84,14 +78,12 @@
             text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
         }
         
-        /* Цвета */
         .tier-s { background-color: #e49b95; color: #121212; }
         .tier-a { background-color: #e3cca1; color: #121212; }
         .tier-b { background-color: #a3c49e; color: #121212; }
         .tier-c { background-color: #9dbfc1; color: #121212; }
         .tier-d { background-color: #c4aecd; color: #121212; }
 
-        /* Контейнер с фотографиями */
         .tier-images {
             display: flex;
             flex-wrap: wrap;
@@ -131,9 +123,6 @@
             border: 1px solid #c0392b;
         }
 
-        /* =========================================================
-           АТМОСФЕРНОЕ ДОСЬЕ ПРИ НАВЕДЕНИИ
-           ========================================================= */
         .dossier-popup {
             position: fixed;
             background-color: #f7f7f5;
@@ -183,7 +172,6 @@
             line-height: 1.4;
         }
 
-        /* Оптимизация под мобилки (5 фоток в ряд) */
         @media (max-width: 900px) {
             .tier-label { width: 80px; font-size: 36px; }
             .header-class { width: 80px; font-size: 12px; }
@@ -235,7 +223,6 @@
                 </p>
 
                 <div class="rating-table-wrapper">
-                    <!-- ШАПКА ГАЗЕТНОЙ ТАБЛИЦЫ -->
                     <div class="tier-list-header">
                         <div class="header-class">КЛАСС УГРОЗЫ</div>
                         <div class="header-object">ОБЪЕКТ / СУБЪЕКТ</div>
@@ -413,13 +400,11 @@
                     const id = index + 1;
                     let charInfo = characterData[id] || "ДАННЫЕ ЗАСЕКРЕЧЕНЫ";
                     
-                    // Если есть псевдоним - ставим его в заголовок вместо "СУБЪЕКТ #X"
                     if (charInfo.includes(' / ')) {
                         let parts = charInfo.split(' / ');
-                        dossierId.textContent = parts[1].toUpperCase(); // Псевдоним жирным сверху
-                        dossierName.textContent = parts[0]; // Настоящее имя снизу
+                        dossierId.textContent = parts[1].toUpperCase();
+                        dossierName.textContent = parts[0];
                     } else {
-                        // Если псевдонима нет - оставляем "СУБЪЕКТ #X"
                         dossierId.textContent = `СУБЪЕКТ #${id}`;
                         dossierName.textContent = charInfo;
                     }
