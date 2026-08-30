@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Tokyo Times - Darknet Terminal</title>
+    
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.8em%22 font-size=%2290%22 font-family=%22Georgia, serif%22 font-weight=%22bold%22 font-style=%22italic%22 fill=%22red%22>T</text></svg>">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="darknet.css">
+    <style>
+        /* Расширяем контейнер, чтобы таблица не обрезалась */
+        .darknet-container {
+            max-width: 1600px !important;
+            width: 98% !important;
+            padding: 20px !important;
+        }
+
+        /* Чтобы длинные имена в таблице нормально переносились, а не уезжали за край */
+        .bounty-table td {
+            white-space: normal !important;
+            word-wrap: break-word;
+        }
+
+        /* Стиль для красной кнопки недоступных действий (ПО СКРИНШОТУ) */
+        .btn-red {
+            background-color: #6a0000 !important;
+            background-image: none !important;
+            color: #ffcccc !important;
+            border: 2px solid #ff0000 !important;
+            text-shadow: none !important;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.3 !important;
+            font-weight: 900 !important;
+            padding: 5px !important;
+        }
+        .btn-red:hover {
+            background-color: #8a0000 !important;
+            color: #fff !important;
+        }
+
+        /* Обнуленная цель в сетке (основа) */
+        .poster-card.completed {
+            border-color: #ff0033 !important;
+            box-shadow: inset 0 0 15px rgba(255, 0, 51, 0.4);
+            position: relative;
+        }
+
+        /* Затемняем саму фотографию на фоне */
+        .poster-card.completed img {
+            filter: brightness(0.25) grayscale(100%) sepia(50%) hue-rotate(-50deg) saturate(5) !important;
+        }
+
+        /* Полупрозрачный слой ERROR поверх фотографии */
+        .error-overlay {
+            position: absolute;
+            top: 0; 
+            left: 0; 
+            width: 100%;
+            height: calc(100% - 30px); /* Оставляем место для имени снизу */
+            background: rgba(10, 0, 0, 0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #ff0000;
+            z-index: 10;
+            background-image: radial-gradient(circle, rgba(255,0,0,0.15) 1px, transparent 1px);
+            background-size: 4px 4px; /* Пиксельная сетка */
+            pointer-events: none; /* Чтобы клик проходил на карточку */
+        }
+        
+        .error-overlay .error-icon {
+            font-size: 38px;
+            margin-bottom: 2px;
+            animation: blink 1.5s infinite;
+            filter: drop-shadow(0 0 5px rgba(255, 204, 0, 0.8));
+            color: #ffcc00; /* Желтый треугольник */
+        }
+        
+        .error-overlay .error-text {
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            font-family: 'Courier New', Courier, monospace;
+            animation: blink 1.5s infinite;
+            text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Киберпанк-штамп ОБНУЛЕНО (поверх ошибки) */
+        .poster-card.completed::before {
+            content: "ОБНУЛЕНО";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-12deg);
+            background: rgba(204, 0, 0, 0.85);
+            color: #fff;
+            padding: 6px 16px;
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            z-index: 15;
+            border: 2px solid #ff3333;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.9);
+            text-shadow: 0 0 5px #000;
+            font-family: 'Courier New', Courier, monospace;
+            pointer-events: none;
+        }
+
+        /* Стиль для обнуленной строки в таблице */
+        .completed-row td {
+            color: #ff4d4d !important;
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+        .completed-row:hover td {
+            background-color: rgba(255, 0, 0, 0.08) !important;
+            opacity: 1;
+        }
+
+        /* Киберпанк кнопка-переключатель Архива */
+        .archive-toggle-btn {
+            background: #111;
+            border: 1px solid #444;
+            color: #aaa;
+            padding: 8px 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+        .archive-toggle-btn:hover {
+            border-color: #888;
+            color: #fff;
+        }
+        .archive-toggle-btn.active {
+            border-color: #ff3333;
+            color: #ff3333;
+            box-shadow: inset 0 0 10px rgba(255,51,51,0.2);
+            text-shadow: 0 0 5px rgba(255,51,51,0.5);
+        }
+        .archive-toggle-btn .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #444;
+            transition: 0.3s;
+        }
+        .archive-toggle-btn.active .status-indicator {
+            background: #ff3333;
+            box-shadow: 0 0 8px #ff3333;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="darknet-container">
+        
+        <div class="top-bar">
+            <span>SECURE_NODE: TOKYO_DEEP_04 // ACCESS: ROOT</span>
+            <a href="../index.html">[ Отключиться от сети ]</a>
+        </div>
+
+        <div class="warning-text">Внимание: Защищенный канал связи установлен. Все логи сессии шифруются.</div>
+
+        <div class="darknet-top-grid">
+            
+            <div class="panel-box">
+                <div class="archive-header-wrapper">
+                    <h4>Архив ордеров</h4>
+                    <button class="sort-price-btn" id="sortPriceBtn" onclick="togglePriceSort()">ЦЕНА ↕</button>
+                </div>
+                
+                <div class="registry-filters">
+                    <button class="filter-btn" onclick="filterPosters('students', this)">Студенты</button>
+                    <button class="filter-btn" onclick="filterPosters('free', this)">Свободные</button>
+                    <button class="filter-btn" onclick="filterPosters('aod', this)">А.О.Д</button>
+                    <button class="filter-btn" onclick="filterPosters('curses', this)">Проклятия</button>
+                </div>
+
+                <button id="toggleArchiveBtn" class="archive-toggle-btn" onclick="toggleCompletedFilter()">
+                    <span class="status-indicator"></span> ПОКАЗАТЬ АРХИВ [ОБНУЛЕННЫЕ ЦЕЛИ]
+                </button>
+
+                <div class="posters-grid" id="postersContainer"></div>
+            </div>
+
+            <div class="panel-box">
+                <h4>Реестр субъектов</h4>
+                
+                <div class="table-scroll">
+                    <table class="bounty-table">
+                        <thead>
+                            <tr>
+                                <th onclick="sortTable(0)">Имя ↕</th>
+                                <th onclick="sortTable(1)">Награда ↕</th>
+                                <th onclick="sortTable(2)">Рейтинг ↕</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bountyTableBody"></tbody>
+                    </table>
+                </div>
+                
+            </div>
+
+        </div>
+
+    </div>
+
+    <div id="windowsContainer"></div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            function getTierData(tierNum) {
+                if (tierNum >= 11) return { name: "???", percent: 100 };
+                if (tierNum >= 10) return { name: "S", percent: 95 };
+                if (tierNum >= 8)  return { name: "A", percent: 80 };
+                if (tierNum >= 6)  return { name: "B", percent: 60 };
+                if (tierNum >= 4)  return { name: "C", percent: 40 };
+                return { name: "D", percent: 20 };
+            }
+
+            const allTargets = [
+                { id: 1, img: "../images/targets/Aki.jpg", category: "curses", title: "Цель #01", name: "Акио", catName: "Проклятия", status: "ТОЛЬКО МЁРТВЫМ", bountyNum: 65000000, bounty: "$ 65,000,000", tier: 8, desc: "Проклятие особого уровня. Был главной угрозой инцидента в Акихабаре.", traceLink: "https://t.me/c/1854472017/194" },
+                { id: 2, img: "../images/targets/Akr.jpg", category: "students", title: "Цель #02", name: "Акира (Честер / Ша)", catName: "Студенты", status: "ТОЛЬКО МЁРТВОЙ", bountyNum: 92000000, bounty: "$ 92,000,000", tier: 10, desc: "Ученица 3 курса Токийского Магического Техникума. Устранила двух проклятий особого ранга.", traceLink: "https://t.me/c/1854472017/241" },
+                { id: 3, img: "../images/targets/Aya.jpg", category: "students", title: "Цель #03", name: "Аяме Годжо", catName: "Студенты", status: "ТОЛЬКО ЖИВОЙ", bountyNum: 2500000, bounty: "$ 2,500,000", tier: 2, desc: "Племянница главы клана Годжо. Ученица элитной школы для девочек.", traceLink: "https://t.me/c/1770748608/1554" },
+                { id: 4, img: "../images/targets/hik.jpg", category: "students", title: "Цель #04", name: "Хикари Ями", catName: "Студенты", status: "ТОЛЬКО МЁРТВЫЙ", bountyNum: 82000000, bounty: "$ 82,000,000", tier: 10, desc: "Ученик 3 курса Токийского Магического Техникума. Сын Ями.", traceLink: "", isRedButton: true },
+                { id: 5, img: "../images/targets/yam.jpg", category: "free", title: "Цель #05", name: "Ями", catName: "Свободные", status: "НЕИЗВЕСТНО", bountyNum: 3000000000, bounty: "$ 3,000,000,000", tier: 11, desc: "Сильнейший шаман во всем мире. Данные засекречены.", traceLink: "", isRedButton: true },
+                { id: 6, img: "../images/targets/Hor.jpg", category: "students", title: "Цель #06", name: "Хорикита Ямадо", catName: "Студенты", status: "ЖИВОЙ ИЛИ МЁРТВОЙ", bountyNum: 72000000, bounty: "$ 72,000,000", tier: 2, desc: "Отстранённая ученица 3 курса Токийского Магического Техникума.", traceLink: "https://t.me/c/1854472017/151" },
+                { id: 7, img: "../images/targets/Yac.jpg", category: "free", title: "Цель #07", name: "Ячиру", catName: "Свободные", status: "ЛИКВИДИРОВАНО / ОБНУЛЕНО", bountyNum: 0, bounty: "[$ 1,000,000,000 ОБНУЛЕНО]", tier: 10, desc: "Заказ выполнен. Субъект ликвидирован, счета аннулированы.", traceLink: "https://t.me/c/1854472017/140", completed: true, isRedButton: true },
+                { id: 8, img: "../images/targets/Kao.jpg", category: "free", title: "Цель #08", name: "Каору Мацуда", catName: "Свободные", status: "ТОЛЬКО МЁРТВЫЙ", bountyNum: 95000000, bounty: "$ 95,000,000", tier: 10, desc: "Учитель 3 курса Токийского Техникума. Известен как Тайфун.", traceLink: "https://t.me/c/1854472017/163" },
+                { id: 9, img: "../images/targets/Ken.jpg", category: "students", title: "Цель #09", name: "Кенширо Хирокава", catName: "Студенты", status: "ТОЛЬКО МЁРТВЫМ", bountyNum: 50, bounty: "¢ 50", tier: 10, desc: "Ученик 3 курса Токийского Магического Техникума.", traceLink: "https://t.me/c/1854472017/327" },
+                { id: 10, img: "../images/targets/kim.jpg", category: "aod", title: "Цель #10", name: "Кимико (Муссон)", catName: "А.О.Д", status: "ТОЛЬКО МЁРТВОЙ", bountyNum: 92000000, bounty: "$ 92,000,000", tier: 10, desc: "Киллер со стажем работы более чем 20 лет.", traceLink: "https://t.me/c/1854472017/265" },
+                { id: 11, img: "../images/targets/nor.jpg", category: "students", title: "Цель #11", name: "Норай Игараси", catName: "Студенты", status: "ЖИВОЙ ИЛИ МЁРТВОЙ", bountyNum: 85000000, bounty: "$ 85,000,000", tier: 10, desc: "Третьекурсник Токийского техникума. Убил лидера якудза.", traceLink: "https://t.me/c/1854472017/21" },
+                { id: 12, img: "../images/targets/nik.jpg", category: "curses", title: "Цель #12", name: "Этьен Нарсис (Нику)", catName: "Проклятия", status: "ТОЛЬКО МЁРТВЫЙ", bountyNum: 75000000, bounty: "$ 75,000,000", tier: 10, desc: "Проклятие особого уровня. Известен как Белый Демон.", traceLink: "https://t.me/c/1854472017/226" },
+                { id: 13, img: "../images/targets/Sik.jpg", category: "students", title: "Цель #13", name: "Сикура Аотами", catName: "Студенты", status: "ТОЛЬКО ЖИВОЙ", bountyNum: 1500000000, bounty: "$ 1,500,000,000", tier: 4, desc: "Ученица 1 курса. Вместилище безымянного проклятия.", traceLink: "https://t.me/c/1854472017/149", isRedButton: true },
+                { id: 14, img: "../images/targets/mis.jpg", category: "students", title: "Цель #14", name: "Миса Китамура", catName: "Студенты", status: "ТОЛЬКО ЖИВОЙ", bountyNum: 500000000, bounty: "$ 500,000,000", tier: 4, desc: "Ученица 3 курса Токийского Магического Техникума.", traceLink: "" },
+                { id: 15, img: "../images/targets/net.jpg", category: "students", title: "Цель #15", name: "Нэцу Судзуки", catName: "Студенты", status: "ТОЛЬКО МЁРТВЫМ", bountyNum: 60000000, bounty: "$ 60,000,000", tier: 8, desc: "Ученик 1 курса Токийского Магического Техникума.", traceLink: "https://t.me/c/1854472017/13" },
+                { id: 16, img: "../images/targets/hib.jpg", category: "free", title: "Цель #16", name: "Хибана (Призрак)", catName: "Свободные", status: "ЖИВЫМ ИЛИ МЁРТВЫМ", bountyNum: 76000000, bounty: "$ 76,000,000", tier: 6, desc: "Неуловимый линчеватель на черном мотоцикле.", traceLink: "" },
+
+                { id: 17, img: "../images/targets/ser.jpg", category: "free", title: "Цель #17", name: "Сергей Драгунов (Охотник)", catName: "Свободные", status: "НЕИЗВЕСТНО", bountyNum: 83000000, bounty: "$ 83,000,000", tier: 10, desc: "Ожидает обновления базы данных.", traceLink: "https://t.me/c/1854472017/312" },
+                { id: 18, img: "../images/targets/ryd.jpg", category: "free", title: "Цель #18", name: "Токиоми Рюдо (Лансер)", catName: "Свободные", status: "НЕИЗВЕСТНО", bountyNum: 82000000, bounty: "$ 82,000,000", tier: 10, desc: "Ожидает обновления базы данных.", traceLink: "https://t.me/c/1854472017/381" },
+                { id: 19, img: "../images/targets/izm.jpg", category: "free", title: "Цель #19", name: "Измаил Зенин", catName: "Свободные", status: "НЕИЗВЕСТНО", bountyNum: 87000000, bounty: "$ 87,000,000", tier: 10, desc: "Ожидает обновления базы данных.", traceLink: "" },
+                { id: 20, img: "../images/targets/raz.jpg", category: "students", title: "Цель #20", name: "Райзу Зенин (Тёмный Принц)", catName: "Студенты", status: "НЕИЗВЕСТНО", bountyNum: 75000000, bounty: "$ 75,000,000", tier: 8, desc: "Ученик 1 курса Токийского Техникума.", traceLink: "https://t.me/c/1854472017/268" },
+                { id: 21, img: "../images/targets/shi.jpg", category: "aod", title: "Цель #21", name: "Шинирима Цукуроми (Глава Аод)", catName: "А.О.Д", status: "НЕИЗВЕСТНО", bountyNum: 92000000, bounty: "$ 92,000,000", tier: 8, desc: "Ожидает обновления базы данных.", traceLink: "https://t.me/c/1854472017/176" },
+                { id: 22, img: "../images/targets/kic.jpg", category: "students", title: "Цель #22", name: "Кичиро Рейми (Молния Маквин)", catName: "Студенты", status: "НЕИЗВЕСТНО", bountyNum: 55000000, bounty: "$ 55,000,000", tier: 2, desc: "Ученик 1 курса Токийского Техникума.", traceLink: "https://t.me/c/1854472017/324" },
+                { id: 23, img: "../images/targets/nao.jpg", category: "curses", title: "Цель #23", name: "Наору (Бессмертное чудовище)", catName: "Проклятия", status: "НЕИЗВЕСТНО", bountyNum: 52000000, bounty: "$ 52,000,000", tier: 4, desc: "Ожидает обновления базы данных.", traceLink: "https://t.me/c/1854472017/250" },
+                { id: 24, img: "../images/targets/neo.jpg", category: "free", title: "Цель #24", name: "Нэо Като (Бармен)", catName: "Свободные", status: "НЕИЗВЕСТНО", bountyNum: 49000000, bounty: "$ 49,000,000", tier: 8, desc: "Ожидает обновления базы данных.", traceLink: "https://t.me/c/1854472017/52" },
+                { id: 25, img: "../images/targets/kyb.jpg", category: "students", title: "Цель #25", name: "Кюби Нико (Лис)", catName: "Студенты", status: "НЕИЗВЕСТНО", bountyNum: 53000000, bounty: "$ 53,000,000", tier: 8, desc: "Ученик 1 курса Токийского Техникума.", traceLink: "https://t.me/c/1854472017/197" },
+                { id: 26, img: "../images/targets/eno.jpg", category: "free", title: "Цель #26", name: "Эномоку Зенин (Псих)", catName: "Свободные", status: "НЕИЗВЕСТНО", bountyNum: 32000000, bounty: "$ 32,000,000", tier: 6, desc: "Ожидает обновления базы данных.", traceLink: "https://t.me/c/1854472017/359" },
+                { id: 27, img: "../images/targets/sag.jpg", category: "free", title: "Цель #27", name: "Сагири'н Омада (Чешир)", catName: "Свободные", status: "НЕИЗВЕСТНО", bountyNum: 31000000, bounty: "$ 31,000,000", tier: 6, desc: "Ожидает обновления базы данных.", traceLink: "https://t.me/c/1854472017/346" },
+                { id: 28, img: "../images/targets/ari.jpg", category: "students", title: "Цель #28", name: "Арима кихэ (Дикий кот)", catName: "Студенты", status: "НЕИЗВЕСТНО", bountyNum: 29000000, bounty: "$ 29,000,000", tier: 6, desc: "Ученик 2 курса Токийского Техникума.", traceLink: "https://t.me/c/1854472017/257" },
+                { id: 29, img: "../images/targets/nin.jpg", category: "curses", title: "Цель #29", name: "Акаи Нинге (Кiшка)", catName: "Проклятия", status: "НЕИЗВЕСТНО", bountyNum: 32000000, bounty: "$ 32,000,000", tier: 6, desc: "Ожидает обновления базы данных.", traceLink: "https://t.me/c/1854472017/360" },
+                { id: 30, img: "../images/targets/yos.jpg", category: "free", title: "Цель #30", name: "Ёшимура Цукумо (Оригами)", catName: "Свободные", status: "НЕИЗВЕСТНО", bountyNum: 27000000, bounty: "$ 27,000,000", tier: 6, desc: "Ожидает обновления базы данных.", traceLink: "https://t.me/c/1854472017/380" },
+                { id: 31, img: "../images/targets/nig.jpg", category: "free", title: "Цель #31", name: "Кофи Зеббро (Кровавый Барон)", catName: "Свободные", status: "НЕИЗВЕСТНО", bountyNum: 39000000, bounty: "$ 39,000,000", tier: 6, desc: "Ожидает обновления базы данных.", traceLink: "https://t.me/c/1854472017/370" },
+                { id: 32, img: "../images/targets/ill.jpg", category: "students", title: "Цель #32", name: "Иллуги Гленерван (СИЛЬНЕЙШИЙ)", catName: "Студенты", status: "НЕИЗВЕСТНО", bountyNum: 30000000, bounty: "$ 30,000,000", tier: 6, desc: "Ожидает обновления базы данных.", traceLink: "https://t.me/c/1854472017/332" },
+                { id: 33, img: "../images/targets/sam.jpg", category: "aod", title: "Цель #33", name: "Сэмюэль Родригес (Реактивный Сэм)", catName: "А.О.Д", status: "НЕИЗВЕСТНО", bountyNum: 29000000, bounty: "$ 29,000,000", tier: 6, desc: "Ожидает обновления базы данных.", traceLink: "https://t.me/c/1854472017/209" },
+                { id: 34, img: "../images/targets/akk.jpg", category: "free", title: "Цель #34", name: "Акару Хаметсу (Апокалипсис)", catName: "Свободные", status: "НЕИЗВЕСТНО", bountyNum: 25000000, bounty: "$ 25,000,000", tier: 6, desc: "Ожидает обновления базы данных.", traceLink: "https://t.me/c/1854472017/41" },
+                { id: 35, img: "../images/targets/tak.jpg", category: "free", title: "Цель #35", name: "Такеда Таймо (Первый клинок Красного Сапфира)", catName: "Свободные", status: "НЕИЗВЕСТНО", bountyNum: 21000000, bounty: "$ 21,000,000", tier: 6, desc: "Ожидает обновления базы данных.", traceLink: "https://t.me/c/1854472017/275" },
+                { id: 36, img: "../images/targets/ney.jpg", category: "free", title: "Цель #36", name: "Нейто Урами (Гурман)", catName: "Свободные", status: "НЕИЗВЕСТНО", bountyNum: 19000000, bounty: "$ 19,000,000", tier: 6, desc: "Ожидает обновления базы данных.", traceLink: "https://t.me/c/1854472017/350" }
+            ];
+
+            let secretKeys = "";
+            const secretWord = "qwert!"; 
+
+            document.addEventListener('keydown', (e) => {
+                if(!e.key) return;
+                secretKeys += e.key.toLowerCase();
+                if (secretKeys.length > secretWord.length) {
+                    secretKeys = secretKeys.slice(-secretWord.length);
+                }
+                if (secretKeys === secretWord) {
+                    let isSecret = localStorage.getItem('adminMode') === 'true';
+                    localStorage.setItem('adminMode', !isSecret);
+                    location.reload(); 
+                }
+            });
+
+            if (localStorage.getItem('adminMode') === 'true') {
+                document.body.style.borderTop = "5px solid #c0392b";
+                allTargets.forEach((t, index) => {
+                    const picNum = index + 5; 
+                    t.img = `../images/P0r4/Pic${picNum}.jpg`;
+                });
+            }
+
+            const postersContainer = document.getElementById('postersContainer');
+            let currentCategory = 'all';
+            let priceSortState = 0;
+            
+            // По умолчанию обнуленные СКРЫТЫ
+            let isArchiveVisible = false;
+
+            function renderPosters(category) {
+                if (!postersContainer) return;
+                postersContainer.innerHTML = '';
+
+                let filtered = category === 'all' 
+                    ? [...allTargets] 
+                    : allTargets.filter(t => t.category === category);
+
+                if (!isArchiveVisible) {
+                    filtered = filtered.filter(t => !t.completed);
+                }
+
+                if (priceSortState === 1) {
+                    filtered.sort((a, b) => b.bountyNum - a.bountyNum);
+                } else if (priceSortState === 2) {
+                    filtered.sort((a, b) => a.bountyNum - b.bountyNum);
+                }
+
+                filtered.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = `poster-card ${item.completed ? 'completed' : ''}`;
+                    
+                    let thumbPath = item.img;
+                    if (thumbPath.includes('images/targets/')) {
+                        thumbPath = thumbPath.replace('images/targets/', 'images/targets/mini/');
+                    }
+
+                    // Если обнулен - рисуем наложенный экран ошибки ПОВЕРХ картинки
+                    let errorOverlay = '';
+                    if (item.completed) {
+                        errorOverlay = `
+                            <div class="error-overlay">
+                                <div class="error-icon">⚠️</div>
+                                <div class="error-text">ERROR</div>
+                            </div>
+                        `;
+                    }
+
+                    card.innerHTML = `
+                        <img src="${thumbPath}" alt="${item.title}" onerror="this.src='${item.img}'">
+                        ${errorOverlay}
+                        <div class="poster-title">${item.title}</div>
+                    `;
+
+                    card.addEventListener('click', () => { createHybridWindow(item); });
+                    postersContainer.appendChild(card);
+                });
+            }
+
+            window.filterPosters = function(category, btn) {
+                if (currentCategory === category) {
+                    currentCategory = 'all';
+                    btn.classList.remove('active');
+                    renderPosters('all');
+                } else {
+                    currentCategory = category;
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    renderPosters(category);
+                }
+            };
+
+            window.toggleCompletedFilter = function() {
+                isArchiveVisible = !isArchiveVisible;
+                const btn = document.getElementById('toggleArchiveBtn');
+                
+                if (isArchiveVisible) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+                
+                renderPosters(currentCategory);
+                renderTable(allTargets);
+            };
+
+            window.togglePriceSort = function() {
+                const btn = document.getElementById('sortPriceBtn');
+                priceSortState = (priceSortState + 1) % 3;
+
+                btn.className = 'sort-price-btn';
+                if (priceSortState === 1) {
+                    btn.classList.add('asc');
+                    btn.textContent = 'ЦЕНА: ДОРОГИЕ ↕';
+                } else if (priceSortState === 2) {
+                    btn.classList.add('desc');
+                    btn.textContent = 'ЦЕНА: ДЕШЕВЫЕ ↕';
+                } else {
+                    btn.textContent = 'ЦЕНА ↕';
+                }
+                renderPosters(currentCategory);
+            };
+
+            renderPosters('all');
+
+            let zIndexCounter = 100001;
+
+            function createHybridWindow(item) {
+                const container = document.getElementById('windowsContainer');
+                const win = document.createElement('div');
+                win.className = 'floating-window';
+                win.style.zIndex = zIndexCounter++;
+
+                const tierData = getTierData(item.tier);
+
+                let traceAction = "";
+                let btnClass = "hybrid-btn btn-trace";
+                let btnText = "Отследить сигнал";
+
+                // Логика кнопки (Если задан isRedButton - ставим жесткую красную кнопку из CSS)
+                if (item.isRedButton) {
+                    traceAction = `alert('КРИТИЧЕСКАЯ ОШИБКА:\\nВам не хватает уровня допуска для отслеживания данного субъекта.')`;
+                    btnClass += " btn-red";
+                    btnText = "ОТСЛЕДИТЬ<br>(НЕДОСТУПНО)";
+                } else if (item.completed) {
+                    traceAction = `alert('АРХИВ ЗАПРЕТИЛ ДОСТУП:\\nДанный субъект уже ликвидирован и обнулен системой.')`;
+                    btnClass += " btn-red"; // Можно оставить красной, раз обнулено
+                    btnText = "ЦЕЛЬ<br>ЛИКВИДИРОВАНА";
+                } else if (item.traceLink) {
+                    traceAction = `window.open('${item.traceLink}', '_blank')`;
+                } else {
+                    traceAction = `alert('СИГНАЛ НЕ ОБНАРУЖЕН:\\nЦель не выходит на связь или использует глушение в данном секторе.')`;
+                }
+
+                // При клике на карточку открывается чистый арт
+                win.innerHTML = `
+                    <div class="window-header" id="winHeader">
+                        <span>ДОСЬЕ // ${item.title} ${item.completed ? '[ЛИКВИДИРОВАНО]' : ''}</span>
+                        <button class="window-close" style="font-size: 20px; font-weight: bold; color: #ff5555;">&times;</button>
+                    </div>
+                    
+                    <div class="hybrid-container">
+                        <div class="hybrid-img-box">
+                            <img src="${item.img}" alt="${item.title}" onerror="this.src='../images/news/Pic1.jpg'">
+                        </div>
+                        
+                        <div class="hybrid-info">
+                            <div class="hybrid-box">
+                                <div class="hybrid-name">${item.name}</div>
+                                <div class="hybrid-status">СТАТУС: ${item.status}</div>
+                                <div class="hybrid-desc">${item.desc}</div>
+                                
+                                <div class="hybrid-stats">
+                                    <div class="hybrid-stat-row"><span>УРОВЕНЬ УГРОЗЫ</span> <span>TIER ${tierData.name}</span></div>
+                                    <div class="hybrid-bar-bg"><div class="hybrid-bar-fill red" style="width: ${item.completed ? '0%' : tierData.percent + '%'};"></div></div>
+                                    
+                                    <div class="hybrid-stat-row"><span>ИЗУЧЕННОСТЬ СУБЪЕКТА</span> <span>${item.completed ? '100% [ЗАКРЫТО]' : tierData.percent + '%'}</span></div>
+                                    <div class="hybrid-bar-bg"><div class="hybrid-bar-fill green" style="width: ${item.completed ? '100%' : tierData.percent + '%'};"></div></div>
+                                </div>
+                            </div>
+
+                            <div class="hybrid-split">
+                                <div class="hybrid-box hybrid-condition">${item.status}</div>
+                                <div class="hybrid-box hybrid-price" style="${item.completed ? 'text-decoration: line-through; color: #ff3333;' : ''}">${item.bounty}</div>
+                            </div>
+
+                            <div class="hybrid-actions">
+                                <button class="hybrid-btn btn-logs" onclick="alert('СИСТЕМНАЯ ОШИБКА 403:\\nУ вас нет прав уровня S для просмотра боевых логов данного субъекта.')">Загрузить логи боя</button>
+                                <button class="${btnClass}" onclick="${traceAction}">${btnText}</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(win);
+
+                win.querySelector('.window-close').addEventListener('click', (e) => { e.stopPropagation(); win.remove(); });
+                win.addEventListener('mousedown', () => { win.style.zIndex = zIndexCounter++; });
+
+                const header = win.querySelector('#winHeader');
+                let isDragging = false;
+                let startX, startY, initialLeft, initialTop;
+
+                header.addEventListener('mousedown', (e) => {
+                    isDragging = true;
+                    startX = e.clientX;
+                    startY = e.clientY;
+                    const rect = win.getBoundingClientRect();
+                    win.style.transform = 'none';
+                    win.style.left = `${rect.left}px`;
+                    win.style.top = `${rect.top}px`;
+                    initialLeft = rect.left;
+                    initialTop = rect.top;
+                    win.style.zIndex = zIndexCounter++;
+                    e.preventDefault();
+                });
+
+                document.addEventListener('mousemove', (e) => {
+                    if (!isDragging) return;
+                    const dx = e.clientX - startX;
+                    const dy = e.clientY - startY;
+                    win.style.left = `${initialLeft + dx}px`;
+                    win.style.top = `${initialTop + dy}px`;
+                });
+
+                document.addEventListener('mouseup', () => { isDragging = false; });
+            }
+
+            const tbody = document.getElementById('bountyTableBody');
+            
+            function renderTable(data) {
+                if (!tbody) return;
+                tbody.innerHTML = '';
+                
+                let tableData = isArchiveVisible ? data : data.filter(item => !item.completed);
+
+                tableData.forEach(item => {
+                    const tierLetter = getTierData(item.tier).name;
+
+                    const tr = document.createElement('tr');
+                    if (item.completed) {
+                        tr.className = 'completed-row';
+                    }
+                    tr.innerHTML = `
+                        <td><strong>${item.name}</strong><br><span style="color: ${item.completed ? '#ff3333' : '#c0392b'}; font-size: 11px;">(${item.catName || item.category}) ${item.completed ? '⚡ [ОБНУЛЕНО]' : ''}</span></td>
+                        <td style="font-weight: bold; ${item.completed ? 'color: #ff3333;' : ''}">${item.bounty}</td>
+                        <td style="color: #aaa;">Tier ${tierLetter}</td>
+                    `;
+                    tr.addEventListener('click', () => {
+                        const matchedTarget = allTargets.find(t => t.name.toLowerCase() === item.name.toLowerCase()) || allTargets[0];
+                        createHybridWindow(matchedTarget);
+                    });
+                    tbody.appendChild(tr);
+                });
+            }
+            
+            if (tbody) {
+                renderTable(allTargets);
+
+                let sortDirections = [false, false, false];
+                window.sortTable = function(columnIndex) {
+                    sortDirections[columnIndex] = !sortDirections[columnIndex];
+                    const dir = sortDirections[columnIndex] ? 1 : -1;
+                    allTargets.sort((a, b) => {
+                        if (columnIndex === 0) return a.name.localeCompare(b.name) * dir;
+                        else if (columnIndex === 1) return (a.bountyNum - b.bountyNum) * dir;
+                        else if (columnIndex === 2) return (a.tier - b.tier) * dir;
+                    });
+                    renderTable(allTargets);
+                };
+            }
+        });
+    </script>
+</body>
+</html>
