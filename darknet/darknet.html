@@ -274,7 +274,8 @@
                 { id: 33, img: "../images/targets/sam.jpg", category: "aod", title: "Цель #33", name: "Сэмюэль Родригес (Реактивный Сэм)", catName: "А.О.Д", status: "НЕИЗВЕСТНО", bountyNum: 29000000, bounty: "$ 29,000,000", tier: 6, desc: "Ожидает обновления базы данных.", traceLink: "https://t.me/c/1854472017/209" },
                 { id: 34, img: "../images/targets/akk.jpg", category: "free", title: "Цель #34", name: "Акару Хаметсу (Апокалипсис)", catName: "Свободные", status: "НЕИЗВЕСТНО", bountyNum: 25000000, bounty: "$ 25,000,000", tier: 6, desc: "Ожидает обновления базы данных.", traceLink: "https://t.me/c/1854472017/41" },
                 { id: 35, img: "../images/targets/tak.jpg", category: "free", title: "Цель #35", name: "Такеда Таймо (Первый клинок Красного Сапфира)", catName: "Свободные", status: "НЕИЗВЕСТНО", bountyNum: 21000000, bounty: "$ 21,000,000", tier: 6, desc: "Ожидает обновления базы данных.", traceLink: "https://t.me/c/1854472017/275" },
-                { id: 36, img: "../images/targets/ney.jpg", category: "free", title: "Цель #36", name: "Нейто Урами (Гурман)", catName: "Свободные", status: "НЕИЗВЕСТНО", bountyNum: 19000000, bounty: "$ 19,000,000", tier: 6, desc: "Ожидает обновления базы данных.", traceLink: "https://t.me/c/1854472017/350" }
+                { id: 36, img: "../images/targets/ney.jpg", category: "free", title: "Цель #36", name: "Нейто Урами (Гурман)", catName: "Свободные", status: "НЕИЗВЕСТНО", bountyNum: 19000000, bounty: "$ 19,000,000", tier: 6, desc: "Ожидает обновления базы данных.", traceLink: "https://t.me/c/1854472017/350" },
+                { id: 37, img: "../images/targets/mer.jpg", keepImg: true, category: "free", title: "Цель #37", name: "«Мерзость»", catName: "Свободные", status: "ЖИВОЙ ИЛИ МЁРТВЫЙ", bountyNum: 15000000, bounty: "$ 15,000,000", tier: 8, desc: "Организатор диверсии на станции Намбоку (метро Токио). Свыше 2300 пострадавших. Личность не установлена, триада района уже начала поиски. <a href=\"https://telegra.ph/Merzost-07-27-2\" target=\"_blank\" style=\"color:#ff5555;\">Анкета →</a>", traceLink: "https://t.me/c/2619832613/18453" }
             ];
 
             let secretKeys = "";
@@ -296,6 +297,7 @@
             if (localStorage.getItem('adminMode') === 'true') {
                 document.body.style.borderTop = "5px solid #c0392b";
                 allTargets.forEach((t, index) => {
+                    if (t.keepImg) return;
                     const picNum = index + 5; 
                     t.img = `../images/P0r4/Pic${picNum}.jpg`;
                 });
@@ -404,6 +406,7 @@
             renderPosters('all');
 
             let zIndexCounter = 100001;
+            window.__openFromQuery = () => { const id = parseInt(new URLSearchParams(location.search).get('target')); const it = allTargets.find(t => t.id === id); if (it) createHybridWindow(it); }; window.__openFromQuery();
 
             function createHybridWindow(item) {
                 const container = document.getElementById('windowsContainer');
